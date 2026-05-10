@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHeight - Authentication</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           GLOBAL DESIGN SYSTEM
+           ========================================= */
+        :root {
+            --primary: #0F766E;      /* Deep Teal */
+            --primary-hover: #0d635c;
+            --bg-color: #FFFFFF;     /* Pure White */
+            --text-dark: #0f172a;
+            --text-light: #64748b;
+            --border-light: #e2e8f0;
+            --success: #22C55E;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Background body ditukar ke putih bersih untuk full-screen app feel */
+        body {
+            background-color: var(--bg-color); 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* =========================================
+           APP CONTAINER (TANPA BINGKAI TELEFON)
+           ========================================= */
+        .app-container {
+            width: 100%;
+            max-width: 480px; /* Saiz standard mobile web */
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* =========================================
+           SCREEN LOGIC (UNTUK TUKAR INTERFACE)
+           ========================================= */
+        .screen {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            padding: 40px 24px;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+            overflow-y: auto;
+        }
+
+        /* Skrin yang aktif akan ditunjukkan */
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Class tambahan untuk letak semua benda betul-betul di tengah */
+        .center-content {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* =========================================
+           BRANDING & TYPOGRAPHY
+           ========================================= */
+        .logo-svg {
+            width: 56px;
+            height: 56px;
+            fill: var(--primary);
+            margin-bottom: 16px;
+        }
+
+        .pill-badge {
+            background-color: #e6f2f1;
+            color: var(--primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: inline-block;
+        }
+
+        h1 {
+            color: var(--text-dark);
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        p.desc {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 32px;
+        }
+
+        /* =========================================
+           FORM & BUTTONS (DIRECT ON WHITE BG)
+           ========================================= */
+        .form-group {
+            width: 100%;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1.5px solid var(--border-light);
+            border-radius: 12px;
+            font-size: 15px;
+            color: var(--text-dark);
+            background-color: #fafafa;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            background-color: var(--primary-hover);
+        }
+
+        .text-link {
+            color: var(--primary);
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            margin-top: 24px;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .text-link:hover { text-decoration: underline; }
+
+        /* Success Icon */
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background-color: #dcfce7;
+            color: var(--success);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+            margin-bottom: 24px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div id="login-screen" class="screen active center-content">
+            
+            <svg class="logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z" stroke="#0F766E" stroke-width="2" fill="none"/>
+                <path d="M12 7V17M7 12H17" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+
+            <span class="pill-badge">SmartHeight Care</span>
+            
+            <h1>Welcome Back</h1>
+            <p class="desc">Secure access to the clinical dashboard<br>and connected medical devices.</p>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" placeholder="patient@example.com">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" placeholder="Enter your password">
+            </div>
+
+            <button class="btn-primary" onclick="navigate('success-screen')">Login</button>
+            
+            <a class="text-link" onclick="navigate('register-screen')">Create account</a>
+        </div>
+
+
+        <div id="register-screen" class="screen center-content">
+            
+            <svg class="logo-svg" style="width: 40px; height: 40px; margin-bottom: 8px;" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z" stroke="#0F766E" stroke-width="2" fill="none"/>
+                <path d="M12 7V17M7 12H17" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            
+            <h1 style="font-size: 24px;">Create Account</h1>
+            <p class="desc" style="margin-bottom: 24px;">Register to start tracking your growth.</p>
+
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" placeholder="e.g. Muhamad Faiszuddin">
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" placeholder="patient@example.com">
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" placeholder="Create a password">
+            </div>
+
+            <button class="btn-primary" onclick="navigate('success-screen')">Sign Up</button>
+            
+            <a class="text-link" onclick="navigate('login-screen')">Already have an account? Login</a>
+        </div>
+
+
+        <div id="success-screen" class="screen center-content">
+            
+            <div class="success-icon">✓</div>
+            
+            <h1>Access Granted</h1>
+            <p class="desc">Authentication successful. You are now securely connected to the SmartHeight system.</p>
+
+            <button onclick="window.location.href='dashboard.html'"  class="btn-primary" style="margin-top: 20px;">Proceed to Dashboard</button>
+            
+            <a class="text-link" style="color: var(--text-light); margin-top: 40px;" onclick="navigate('login-screen')">Log out (Restart Demo)</a>
+        </div>
+
+    </div>
+
+    <script>
+        // Function untuk tukar-tukar interface (screen)
+        function navigate(targetId) {
+            const screens = document.querySelectorAll('.screen');
+            screens.forEach(screen => {
+                screen.classList.remove('active');
+            });
+
+            const targetScreen = document.getElementById(targetId);
+            if(targetScreen) {
+                targetScreen.classList.add('active');
+            }
+        }
+    </script>
+
+</body>
+</html>

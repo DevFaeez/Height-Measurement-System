@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHeight - Bluetooth Pairing</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* =========================================
+           GLOBAL DESIGN SYSTEM
+           ========================================= */
+        :root {
+            --primary: #0F766E;      
+            --primary-hover: #0d635c;
+            --secondary: #38BDF8;    
+            --bg-color: #F8FAFC;     
+            --surface: #FFFFFF;      
+            --text-dark: #0f172a;
+            --text-light: #64748b;
+            --border-light: #e2e8f0;
+            --success: #22C55E;      
+            --error: #EF4444;        
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--surface); 
+            display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+        }
+
+        /* App Container */
+        .app-container {
+            width: 100%; max-width: 480px; height: 100vh;
+            background-color: var(--bg-color);
+            position: relative; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* =========================================
+           CENTERED WRAPPER (VERTICAL CENTER)
+           ========================================= */
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center; /* Ini yang buat semua duduk center vertical */
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        /* =========================================
+           TOP HALF: SCANNING AREA
+           ========================================= */
+        .scanning-section {
+            padding: 20px 24px 40px 24px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        .scanning-text { font-size: 18px; font-weight: 600; color: var(--text-dark); margin-top: 24px; }
+        .scanning-subtext { font-size: 13px; color: var(--text-light); margin-top: 4px; text-align: center; }
+
+        /* Radar Animation */
+        .radar-container {
+            position: relative; width: 120px; height: 120px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .radar-pulse {
+            position: absolute; width: 100%; height: 100%;
+            background-color: var(--secondary); border-radius: 50%; opacity: 0;
+            animation: pulse 2s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+
+        .radar-pulse:nth-child(2) { animation-delay: 0.6s; }
+        .radar-pulse:nth-child(3) { animation-delay: 1.2s; }
+
+        .radar-core {
+            position: relative; width: 44px; height: 44px;
+            background-color: var(--primary); border-radius: 50%; z-index: 2;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 4px 10px rgba(15, 118, 110, 0.3);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.3); opacity: 0.6; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        /* =========================================
+           BOTTOM HALF: DEVICE LIST
+           ========================================= */
+        .devices-section { padding: 0 24px; }
+
+        .section-title {
+            font-size: 14px; font-weight: 600; color: var(--text-light);
+            text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px;
+        }
+
+        .device-card {
+            background-color: var(--surface); border-radius: 16px;
+            padding: 16px; margin-bottom: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); border: 1px solid var(--border-light);
+        }
+
+        .device-info { display: flex; align-items: center; gap: 12px; }
+
+        .device-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            background-color: #f1f5f9; display: flex; justify-content: center; align-items: center;
+            color: var(--primary);
+        }
+
+        .device-details h4 { font-size: 15px; font-weight: 600; color: var(--text-dark); margin-bottom: 2px; }
+        
+        .signal-indicator { display: flex; align-items: center; gap: 4px; }
+        .signal-bar { width: 3px; border-radius: 2px; background-color: var(--success); }
+        .signal-bar:nth-child(1) { height: 6px; }
+        .signal-bar:nth-child(2) { height: 9px; }
+        .signal-bar:nth-child(3) { height: 12px; }
+        .signal-bar.weak { background-color: var(--border-light); }
+
+        .btn-connect {
+            background-color: var(--primary); color: white; border: none; padding: 8px 16px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; cursor: pointer; transition: 0.2s;
+        }
+
+        .btn-connect:active { transform: scale(0.95); background-color: var(--primary-hover); }
+
+        /* =========================================
+           BOTTOM ACTION BAR (BACK BUTTON)
+           ========================================= */
+        .bottom-action-bar {
+            padding: 24px;
+            background-color: var(--bg-color);
+            border-top: 1px solid var(--border-light);
+        }
+
+        .btn-back {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; background-color: transparent; color: var(--text-light);
+            border: 1.5px solid var(--border-light); padding: 14px; border-radius: 14px;
+            font-size: 15px; font-weight: 600; cursor: pointer; transition: 0.2s; text-decoration: none;
+        }
+
+        .btn-back:active { background-color: var(--border-light); transform: scale(0.98); }
+
+        /* =========================================
+           MODAL (POPUP)
+           ========================================= */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px);
+            z-index: 100; display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s ease; padding: 24px;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+
+        .modal-card {
+            background-color: var(--surface); width: 100%; max-width: 320px;
+            border-radius: 20px; padding: 32px 24px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15); transform: translateY(20px); transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-card { transform: translateY(0); }
+
+        .modal-icon-area { height: 80px; display: flex; justify-content: center; align-items: center; margin-bottom: 16px; }
+
+        .spinner {
+            width: 48px; height: 48px; border: 4px solid #e2e8f0; border-top: 4px solid var(--primary);
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .status-icon { display: none; width: 64px; height: 64px; border-radius: 50%; justify-content: center; align-items: center; font-size: 32px; color: white; }
+        .icon-success { background-color: var(--success); }
+        .icon-error { background-color: var(--error); }
+
+        .modal-title { font-size: 18px; font-weight: 700; color: var(--text-dark); margin-bottom: 8px; }
+        .modal-desc { font-size: 14px; color: var(--text-light); margin-bottom: 24px; }
+
+        .btn-modal-close {
+            width: 100%; background-color: #f1f5f9; color: var(--text-dark);
+            border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="content-wrapper">
+            
+            <div class="scanning-section">
+                <div class="radar-container">
+                    <div class="radar-pulse"></div>
+                    <div class="radar-pulse"></div>
+                    <div class="radar-pulse"></div>
+                    <div class="radar-core">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <h2 class="scanning-text">Scanning for devices...</h2>
+                <p class="scanning-subtext">Ensure your SmartHeight device is turned on</p>
+            </div>
+
+            <div class="devices-section">
+                <h3 class="section-title">Available Devices</h3>
+
+                <div class="device-card">
+                    <div class="device-info">
+                        <div class="device-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                        </div>
+                        <div class="device-details">
+                            <h4>SmartHeight Pro</h4>
+                            <div class="signal-indicator">
+                                <div class="signal-bar"></div><div class="signal-bar"></div><div class="signal-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-connect" onclick="startConnection('SmartHeight Pro')">Connect</button>
+                </div>
+
+                <div class="device-card">
+                    <div class="device-info">
+                        <div class="device-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                        </div>
+                        <div class="device-details">
+                            <h4>SmartHeight Lite</h4>
+                            <div class="signal-indicator">
+                                <div class="signal-bar"></div><div class="signal-bar"></div><div class="signal-bar weak"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-connect" onclick="startConnection('SmartHeight Lite')">Connect</button>
+                </div>
+            </div>
+
+        </div> <div class="bottom-action-bar">
+            <a href="dashboard.html" class="btn-back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="modal-overlay" id="connectionModal">
+            <div class="modal-card">
+                <div class="modal-icon-area">
+                    <div class="spinner" id="modalSpinner"></div>
+                    <div class="status-icon icon-success" id="iconSuccess">✓</div>
+                    <div class="status-icon icon-error" id="iconError">✕</div>
+                </div>
+                <h3 class="modal-title" id="modalTitle">Testing Connection...</h3>
+                <p class="modal-desc" id="modalDesc">Please wait while we establish a secure link to the device.</p>
+                <button class="btn-modal-close" id="btnCloseModal" onclick="closeModal()">Close</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const modal = document.getElementById('connectionModal');
+        const spinner = document.getElementById('modalSpinner');
+        const iconSuccess = document.getElementById('iconSuccess');
+        const iconError = document.getElementById('iconError');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const btnClose = document.getElementById('btnCloseModal');
+
+        function startConnection(deviceName) {
+            spinner.style.display = 'block';
+            iconSuccess.style.display = 'none';
+            iconError.style.display = 'none';
+            btnClose.style.display = 'none';
+            
+            modalTitle.style.color = 'var(--text-dark)';
+            modalTitle.innerText = 'Testing Connection...';
+            modalDesc.innerText = `Connecting to ${deviceName}`;
+            
+            modal.classList.add('active');
+
+            setTimeout(() => {
+                spinner.style.display = 'none';
+                
+                // Demo Logic: 70% Success, 30% Fail
+                const isSuccess = Math.random() > 0.3;
+
+                if (isSuccess) {
+                    iconSuccess.style.display = 'flex';
+                    modalTitle.innerText = 'Connected Successfully';
+                    modalTitle.style.color = 'var(--success)';
+                    modalDesc.innerText = `Your device ${deviceName} is now ready to use.`;
+                    
+                    btnClose.style.backgroundColor = 'var(--primary)';
+                    btnClose.style.color = 'white';
+                    btnClose.innerText = 'Proceed';
+                } else {
+                    iconError.style.display = 'flex';
+                    modalTitle.innerText = 'Connection Failed';
+                    modalTitle.style.color = 'var(--error)';
+                    modalDesc.innerText = 'Unable to establish a link. Please try again.';
+                    
+                    btnClose.style.backgroundColor = '#f1f5f9';
+                    btnClose.style.color = 'var(--text-dark)';
+                    btnClose.innerText = 'Try Again';
+                }
+
+                btnClose.style.display = 'block';
+
+            }, 2500);
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
