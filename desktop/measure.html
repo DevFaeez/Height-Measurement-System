@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Platform | Live Measurement</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', "Liberation Mono", "Courier New", 'monospace'] },
+                    colors: {
+                        primary: '#0F766E',    // Deep Teal
+                        'primary-dark': '#0B554F',
+                        secondary: '#38BDF8',  // Soft Blue
+                        background: '#F0F4F8', 
+                        surface: '#FFFFFF',
+                        success: '#22C55E',    // Green
+                        warning: '#F59E0B',    // Amber
+                        danger: '#EF4444',     // Red
+                    },
+                    boxShadow: {
+                        'float': '0 24px 50px -12px rgba(15, 118, 110, 0.25)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'sensor': 'inset 0 2px 10px rgba(0,0,0,0.05), 0 0 20px rgba(56, 189, 248, 0.2)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.3s ease-out forwards; }
+        .slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .pulse-sensor { animation: pulseSensor 1s infinite alternate; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulseSensor { from { color: #38BDF8; text-shadow: 0 0 15px rgba(56,189,248,0.4); } to { color: #0284C7; text-shadow: 0 0 5px rgba(56,189,248,0.1); } }
+        
+        .hide-view { display: none !important; }
+    </style>
+</head>
+<body class="bg-background text-slate-800 font-sans h-screen w-screen overflow-hidden flex items-center p-4 lg:p-6 xl:p-8 gap-6 xl:gap-8 box-border bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#eef2f6] to-background">
+
+    <aside class="w-[260px] h-[calc(100vh-3rem)] xl:h-[calc(100vh-4rem)] bg-gradient-to-b from-primary to-primary-dark rounded-[32px] shadow-float flex flex-col flex-shrink-0 relative overflow-hidden z-20">
+        
+        <div class="absolute inset-0 bg-white/5 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-secondary/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="px-8 py-10 relative z-10 flex items-center gap-3">
+            <div class="w-11 h-11 bg-white rounded-2xl flex items-center justify-center text-primary font-bold text-xl shadow-md transform transition-transform hover:scale-105">
+                <i class="fa-solid fa-staff-snake"></i>
+            </div>
+            <span class="font-bold tracking-wide text-xl text-white">HealthDash</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1 overflow-y-auto relative z-10 custom-scrollbar pb-6">
+            <a href="./dashboard.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/10 text-white font-medium shadow-sm border border-white/10 transition-all backdrop-blur-md">
+                <i class="fa-solid fa-border-all w-5 text-center text-secondary text-lg"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="./user.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-users w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Users</span>
+            </a>
+            <a href="./batch.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-cloud-arrow-up w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Batch Upload</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-list-ol w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Measurement</span>
+            </a>
+            <a href="./analytics.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-chart-pie w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-file-medical w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="p-4 relative z-10 border-t border-white/10 mt-auto">
+            <a href="./profile.html" class="flex items-center gap-4 px-5 py-3 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-person w-5 text-center text-lg"></i>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3 mt-1 rounded-2xl text-teal-100/70 hover:text-red-300 hover:bg-red-500/10 transition-all group">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- 2. MAIN CONTENT AREA (Independently Scrollable) -->
+    <main class="flex-1 h-full flex flex-col overflow-hidden relative z-10 slide-up">
+        
+        <!-- Header -->
+        <header class="h-[88px] bg-surface rounded-[28px] shadow-card flex items-center justify-between px-8 flex-shrink-0 mb-6 border border-slate-100/50 backdrop-blur-xl">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-slate-800 tracking-tight" id="headerTitle">Measurement Module</h1>
+                <p class="text-sm text-slate-500 font-medium mt-0.5" id="headerSubtitle">Connect devices and record student health data</p>
+            </div>
+            <div class="flex items-center gap-3 bg-teal-50 px-4 py-2 rounded-xl border border-teal-100">
+                <div class="w-2.5 h-2.5 rounded-full bg-success animate-pulse"></div>
+                <span class="text-sm font-bold text-primary">Sensor Connected</span>
+            </div>
+        </header>
+
+        <!-- VIEW CONTAINER -->
+        <div class="flex-1 overflow-y-auto pr-2 pb-4 custom-scrollbar" id="viewContainer">
+
+            <!-- ==========================================
+                 VIEW 1: MODE SELECTION
+            =========================================== -->
+            <div id="view-mode-selection" class="h-full flex flex-col items-center justify-center max-w-4xl mx-auto fade-in">
+                <h2 class="text-3xl font-extrabold text-slate-800 mb-3">Select Measurement Mode</h2>
+                <p class="text-slate-500 mb-10 text-center">Choose how you want to process student measurements today.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+                    <!-- Single Mode -->
+                    <button onclick="switchView('view-single-select')" class="bg-surface p-8 rounded-[32px] shadow-card border-2 border-transparent hover:border-secondary hover:shadow-float transition-all group text-left relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-blue-50 rounded-full group-hover:scale-150 transition-transform duration-500 pointer-events-none"></div>
+                        <div class="w-16 h-16 bg-blue-100 text-secondary rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm relative z-10 group-hover:bg-secondary group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2 relative z-10">Single Student</h3>
+                        <p class="text-slate-500 relative z-10">Search and measure an individual student manually.</p>
+                        <i class="fa-solid fa-arrow-right absolute right-8 bottom-8 text-slate-300 text-xl group-hover:text-secondary group-hover:translate-x-2 transition-all"></i>
+                    </button>
+
+                    <!-- Class Batch Mode -->
+                    <button onclick="switchView('view-class-select')" class="bg-surface p-8 rounded-[32px] shadow-card border-2 border-transparent hover:border-primary hover:shadow-float transition-all group text-left relative overflow-hidden">
+                        <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-teal-50 rounded-full group-hover:scale-150 transition-transform duration-500 pointer-events-none"></div>
+                        <div class="w-16 h-16 bg-teal-100 text-primary rounded-2xl flex items-center justify-center text-3xl mb-6 shadow-sm relative z-10 group-hover:bg-primary group-hover:text-white transition-colors">
+                            <i class="fa-solid fa-users-viewfinder"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2 relative z-10">Class Batch (Queue)</h3>
+                        <p class="text-slate-500 relative z-10">Sequential, automated workflow for an entire class roster.</p>
+                        <i class="fa-solid fa-arrow-right absolute right-8 bottom-8 text-slate-300 text-xl group-hover:text-primary group-hover:translate-x-2 transition-all"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 VIEW 2: SINGLE SEARCH
+            =========================================== -->
+            <div id="view-single-select" class="hide-view max-w-2xl mx-auto mt-10 fade-in">
+                <button onclick="switchView('view-mode-selection')" class="mb-6 text-sm font-bold text-slate-500 hover:text-primary flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Modes
+                </button>
+                <div class="bg-surface p-8 rounded-[32px] shadow-card border border-slate-100 text-center">
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">Search Student</h2>
+                    <div class="relative max-w-md mx-auto mb-8">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="singleSearchInput" placeholder="Enter Name or IC Number..." class="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:bg-white focus:border-secondary focus:ring-4 focus:ring-secondary/10 outline-none transition-all font-medium">
+                        <!-- Mock Search Result Dropdown (Static for demo) -->
+                        <div class="absolute w-full mt-2 bg-white border border-slate-100 shadow-xl rounded-2xl overflow-hidden text-left z-20">
+                            <div onclick="startSingleMeasure('Ahmad Faizal', '4 Science')" class="p-3 hover:bg-slate-50 cursor-pointer border-b border-slate-50 flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary text-white flex justify-center items-center text-xs font-bold">AF</div>
+                                <div><p class="text-sm font-bold text-slate-800">Ahmad Faizal</p><p class="text-xs text-slate-500">4 Science • 081203-14-1234</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 VIEW 3: CLASS SELECTION
+            =========================================== -->
+            <div id="view-class-select" class="hide-view max-w-5xl mx-auto mt-6 fade-in">
+                <button onclick="switchView('view-mode-selection')" class="mb-6 text-sm font-bold text-slate-500 hover:text-primary flex items-center gap-2 transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Modes
+                </button>
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-6">Select a Class Roster</h2>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="classGrid">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 VIEW 4: CORE MEASUREMENT PANEL (SPLIT SCREEN)
+            =========================================== -->
+            <div id="view-class-measure" class="hide-view h-[calc(100vh-140px)] flex gap-6 fade-in">
+                
+                <!-- LEFT PANEL: QUEUE LIST -->
+                <div id="queuePanel" class="w-1/3 bg-surface rounded-[28px] shadow-card border border-slate-100 flex flex-col overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-slate-800" id="queueClassTitle">1 Alpha</h3>
+                            <p class="text-xs text-slate-500 font-medium"><span id="queueProgress">0/15</span> Completed</p>
+                        </div>
+                        <button onclick="switchView('view-mode-selection')" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 hover:bg-danger hover:text-white transition-colors flex items-center justify-center">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2" id="queueListContainer">
+                        <!-- Queue Items Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: ACTIVE MEASUREMENT -->
+                <div class="w-2/3 flex flex-col gap-6">
+                    
+                    <!-- Active Student Context -->
+                    <div class="bg-surface p-6 rounded-[28px] shadow-card border border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-5">
+                            <div id="activeAvatar" class="w-16 h-16 rounded-[20px] bg-primary text-white flex items-center justify-center text-2xl font-extrabold shadow-sm">
+                                --
+                            </div>
+                            <div>
+                                <h2 id="activeName" class="text-2xl font-extrabold text-slate-800 tracking-tight">Loading...</h2>
+                                <p class="text-sm font-medium text-slate-500 mt-0.5"><span id="activeGender">--</span> • <span id="activeAge">--</span> yrs</p>
+                            </div>
+                        </div>
+                        <button onclick="skipStudent()" class="px-5 py-2 border-2 border-slate-200 text-slate-500 hover:border-danger hover:text-danger text-sm font-bold rounded-xl transition-colors">
+                            Skip Student <i class="fa-solid fa-forward-step ml-1"></i>
+                        </button>
+                    </div>
+
+                    <!-- Sensor & Input Area -->
+                    <div class="flex-1 grid grid-cols-2 gap-6">
+                        
+                        <!-- Auto Height Sensor Display -->
+                        <div class="bg-surface rounded-[28px] shadow-card border border-slate-100 flex flex-col overflow-hidden relative group">
+                            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-blue-50/50 pointer-events-none"></div>
+                            
+                            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-white relative z-10">
+                                <h3 class="font-bold text-slate-600 uppercase tracking-widest text-xs">Height Sensor</h3>
+                                <div id="sensorStatus" class="px-3 py-1 bg-blue-50 text-secondary text-[10px] font-black uppercase tracking-wider rounded-lg border border-blue-100">
+                                    <i class="fa-solid fa-satellite-dish mr-1"></i> Measuring
+                                </div>
+                            </div>
+                            
+                            <div class="flex-1 flex flex-col items-center justify-center p-8 bg-slate-50/30 relative z-10 shadow-sensor m-4 rounded-[20px] border border-slate-100">
+                                <i id="sensorLockIcon" class="fa-solid fa-lock absolute top-4 right-4 text-slate-300 text-lg transition-colors"></i>
+                                <div class="flex items-end gap-2">
+                                    <span id="liveHeightValue" class="text-7xl font-mono font-black text-secondary tracking-tighter pulse-sensor">000.0</span>
+                                    <span class="text-xl font-bold text-slate-400 mb-2">cm</span>
+                                </div>
+                                <p id="sensorMessage" class="text-sm font-bold text-secondary mt-4">Calibrating...</p>
+                            </div>
+                        </div>
+
+                        <!-- Manual Weight Input Form -->
+                        <div class="bg-surface rounded-[28px] shadow-card border border-slate-100 flex flex-col overflow-hidden">
+                            <div class="p-5 border-b border-slate-100 flex justify-between items-center bg-white">
+                                <h3 class="font-bold text-slate-600 uppercase tracking-widest text-xs">Weight Entry</h3>
+                            </div>
+                            
+                            <div class="flex-1 flex flex-col p-8 justify-center">
+                                <label class="text-sm font-bold text-slate-500 mb-3 block text-center">Enter Weight Manually</label>
+                                <div class="relative max-w-[200px] mx-auto mb-8">
+                                    <input type="number" id="weightInput" disabled placeholder="00.0" class="w-full text-center text-5xl font-mono font-black text-slate-800 placeholder-slate-200 py-4 border-b-4 border-slate-200 focus:border-primary outline-none transition-all disabled:opacity-50 disabled:bg-transparent">
+                                    <span class="absolute right-0 bottom-4 text-xl font-bold text-slate-400">kg</span>
+                                </div>
+
+                                <button id="btnSubmitMeasure" disabled onclick="submitMeasurement()" class="w-full py-4 bg-primary text-white text-lg font-black rounded-2xl shadow-float hover:bg-teal-800 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none disabled:hover:scale-100 flex items-center justify-center gap-2">
+                                    Save & Next <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==========================================
+                 VIEW 5: SUMMARY / SUCCESS SCREEN
+            =========================================== -->
+            <div id="view-class-summary" class="hide-view h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center fade-in">
+                <div class="w-24 h-24 bg-green-100 text-success rounded-full flex items-center justify-center text-5xl mb-6 shadow-sm mx-auto">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-800 mb-2">Queue Completed!</h2>
+                <p class="text-slate-500 mb-8" id="summaryText">All students in 1 Alpha have been processed.</p>
+                
+                <div class="flex gap-4 justify-center">
+                    <button onclick="switchView('view-mode-selection')" class="px-6 py-3 border-2 border-slate-200 text-slate-600 hover:bg-slate-50 font-bold rounded-xl transition-colors">
+                        Back to Home
+                    </button>
+                    <button onclick="switchView('view-class-select')" class="px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:bg-teal-800 transition-colors">
+                        Select Next Class
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // 1. STATE & DATA MANAGEMENT
+        const classes = ['1 Alpha', '1 Beta', '2 Science', '3 Omega'];
+        let currentQueue = [];
+        let currentIndex = 0;
+        let sensorInterval;
+        let isSingleMode = false;
+
+        // Mock DB Generator
+        const generateClassData = (className) => {
+            const data = [];
+            for(let i=1; i<=8; i++) {
+                data.push({
+                    id: `${className.replace(' ','')}-${i}`,
+                    name: `Student ${className.charAt(0)}.${i} ${['Ahmad', 'Lim', 'Sarah', 'Raj'][Math.floor(Math.random()*4)]}`,
+                    gender: Math.random() > 0.5 ? 'Male' : 'Female',
+                    age: parseInt(className.charAt(0)) + 12,
+                    status: 'Pending', // Pending, Active, Completed, Skipped
+                    height: null,
+                    weight: null
+                });
+            }
+            return data;
+        };
+
+        // 2. VIEW ROUTING
+        function switchView(viewId) {
+            const views = ['view-mode-selection', 'view-single-select', 'view-class-select', 'view-class-measure', 'view-class-summary'];
+            views.forEach(v => document.getElementById(v).classList.add('hide-view'));
+            
+            document.getElementById(viewId).classList.remove('hide-view');
+            
+            // Re-trigger animation
+            const viewEl = document.getElementById(viewId);
+            viewEl.style.animation = 'none';
+            viewEl.offsetHeight; // trigger reflow
+            viewEl.style.animation = null;
+
+            // Handle specific view inits
+            if (viewId === 'view-class-select') renderClassGrid();
+            if (viewId === 'view-mode-selection') document.getElementById('queuePanel').classList.remove('hidden'); // Reset split screen
+        }
+
+        // 3. CLASS MODE INIT
+        function renderClassGrid() {
+            const grid = document.getElementById('classGrid');
+            grid.innerHTML = '';
+            classes.forEach(c => {
+                grid.innerHTML += `
+                    <button onclick="startClassQueue('${c}')" class="bg-surface p-6 rounded-[24px] shadow-card border border-slate-100 hover:border-primary hover:shadow-md transition-all text-center group">
+                        <div class="w-12 h-12 bg-slate-50 text-slate-500 rounded-xl flex items-center justify-center text-xl mx-auto mb-4 group-hover:bg-teal-50 group-hover:text-primary transition-colors">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <h3 class="font-black text-slate-800 text-lg">${c}</h3>
+                        <p class="text-xs font-medium text-slate-500 mt-1">8 Students</p>
+                    </button>
+                `;
+            });
+        }
+
+        function startClassQueue(className) {
+            isSingleMode = false;
+            document.getElementById('queueClassTitle').innerText = className;
+            document.getElementById('queuePanel').classList.remove('hidden'); // Show left panel
+            
+            currentQueue = generateClassData(className);
+            currentIndex = 0;
+            
+            switchView('view-class-measure');
+            renderQueueList();
+            loadStudent(currentIndex);
+        }
+
+        function startSingleMeasure(name, className) {
+            isSingleMode = true;
+            document.getElementById('queuePanel').classList.add('hidden'); // Hide queue panel for single mode
+            
+            currentQueue = [{
+                id: 'single-1',
+                name: name,
+                gender: 'Male',
+                age: 16,
+                status: 'Pending',
+                height: null,
+                weight: null
+            }];
+            currentIndex = 0;
+            
+            switchView('view-class-measure');
+            loadStudent(0);
+        }
+
+        // 4. QUEUE RENDERER
+        function renderQueueList() {
+            if (isSingleMode) return;
+
+            const container = document.getElementById('queueListContainer');
+            container.innerHTML = '';
+            
+            let completedCount = 0;
+
+            currentQueue.forEach((student, index) => {
+                let statusClass = 'bg-slate-100 text-slate-500';
+                let borderClass = 'border-transparent';
+                let icon = '';
+
+                if (student.status === 'Completed') {
+                    statusClass = 'bg-green-50 text-success';
+                    icon = '<i class="fa-solid fa-check"></i>';
+                    completedCount++;
+                } else if (student.status === 'Skipped') {
+                    statusClass = 'bg-red-50 text-danger';
+                    icon = '<i class="fa-solid fa-forward"></i>';
+                    completedCount++; // Count skipped as processed
+                } else if (index === currentIndex) {
+                    statusClass = 'bg-blue-100 text-secondary font-bold';
+                    borderClass = 'border-secondary shadow-sm';
+                    icon = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                }
+
+                container.innerHTML += `
+                    <div id="q-item-${index}" class="p-3 rounded-xl border ${borderClass} bg-white flex items-center justify-between transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full ${statusClass} flex items-center justify-center text-xs shadow-sm">
+                                ${icon || (index + 1)}
+                            </div>
+                            <p class="text-sm font-bold ${index === currentIndex ? 'text-slate-900' : 'text-slate-600'} truncate w-32">${student.name}</p>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('queueProgress').innerText = `${completedCount}/${currentQueue.length}`;
+            
+            // Scroll active into view smoothly
+            const activeEl = document.getElementById(`q-item-${currentIndex}`);
+            if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 5. CORE WORKFLOW: LOAD STUDENT & SENSOR
+        function loadStudent(index) {
+            if (index >= currentQueue.length) {
+                // Finished
+                document.getElementById('summaryText').innerText = isSingleMode 
+                    ? "Individual measurement saved successfully." 
+                    : `All students have been processed.`;
+                switchView('view-class-summary');
+                return;
+            }
+
+            const student = currentQueue[index];
+            student.status = 'Active';
+            if(!isSingleMode) renderQueueList();
+
+            // Reset UI for new student
+            document.getElementById('activeAvatar').innerText = student.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+            document.getElementById('activeName').innerText = student.name;
+            document.getElementById('activeGender').innerText = student.gender;
+            document.getElementById('activeAge').innerText = student.age;
+            
+            document.getElementById('weightInput').value = '';
+            document.getElementById('weightInput').disabled = true;
+            document.getElementById('btnSubmitMeasure').disabled = true;
+
+            startSensorSimulation();
+        }
+
+        function startSensorSimulation() {
+            const heightDisplay = document.getElementById('liveHeightValue');
+            const statusBadge = document.getElementById('sensorStatus');
+            const statusMsg = document.getElementById('sensorMessage');
+            const lockIcon = document.getElementById('sensorLockIcon');
+            
+            // UI Measuring State
+            heightDisplay.classList.add('pulse-sensor');
+            statusBadge.className = 'px-3 py-1 bg-blue-50 text-secondary text-[10px] font-black uppercase tracking-wider rounded-lg border border-blue-100';
+            statusBadge.innerHTML = '<i class="fa-solid fa-satellite-dish mr-1"></i> Measuring';
+            statusMsg.innerText = 'Detecting height automatically...';
+            lockIcon.className = 'fa-solid fa-lock-open absolute top-4 right-4 text-slate-300 text-lg transition-colors';
+
+            clearInterval(sensorInterval);
+            
+            // Animate numbers
+            sensorInterval = setInterval(() => {
+                heightDisplay.innerText = (Math.random() * (175 - 130) + 130).toFixed(1);
+            }, 100);
+
+            // Freeze after 1.5 seconds
+            setTimeout(() => {
+                clearInterval(sensorInterval);
+                const finalHeight = (Math.random() * (170 - 145) + 145).toFixed(1);
+                currentQueue[currentIndex].height = finalHeight;
+                heightDisplay.innerText = finalHeight;
+                
+                // UI Locked State
+                heightDisplay.classList.remove('pulse-sensor');
+                statusBadge.className = 'px-3 py-1 bg-green-50 text-success text-[10px] font-black uppercase tracking-wider rounded-lg border border-green-100';
+                statusBadge.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Locked';
+                statusMsg.innerText = 'Height locked. Please enter weight.';
+                statusMsg.classList.replace('text-secondary', 'text-success');
+                lockIcon.className = 'fa-solid fa-lock absolute top-4 right-4 text-success text-lg transition-colors';
+
+                // Enable Form
+                const weightInput = document.getElementById('weightInput');
+                weightInput.disabled = false;
+                weightInput.focus();
+                
+                weightInput.oninput = () => {
+                    document.getElementById('btnSubmitMeasure').disabled = weightInput.value.length === 0;
+                };
+
+            }, 1500);
+        }
+
+        // 6. ACTIONS
+        function submitMeasurement() {
+            const weight = document.getElementById('weightInput').value;
+            currentQueue[currentIndex].weight = weight;
+            currentQueue[currentIndex].status = 'Completed';
+            
+            currentIndex++;
+            loadStudent(currentIndex);
+        }
+
+        function skipStudent() {
+            clearInterval(sensorInterval); // stop sensor if running
+            currentQueue[currentIndex].status = 'Skipped';
+            
+            currentIndex++;
+            loadStudent(currentIndex);
+        }
+
+        // Initialize
+        window.onload = () => switchView('view-mode-selection');
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Platform | Institutional Access</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#0F766E',    // Deep Teal
+                        secondary: '#38BDF8',  // Soft Blue
+                        background: '#F8FAFC', // Off-white
+                        success: '#22C55E',    // Green
+                        danger: '#EF4444',     // Red
+                        warning: '#F59E0B'     // Amber
+                    },
+                    boxShadow: {
+                        'glow': '0 0 0 3px rgba(56, 189, 248, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .input-transition { transition: all 0.2s ease-in-out; }
+        .input-transition:focus { border-color: #38BDF8; outline: none; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.3); }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        /* Hide scrollbar for a cleaner look */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-slate-800 font-sans h-screen w-screen overflow-hidden flex">
+
+    <!-- LEFT SIDE: Branding Panel (Hidden on Mobile, flex on lg screens) -->
+    <div class="hidden lg:flex lg:w-5/12 bg-primary text-white flex-col justify-between p-12 relative overflow-hidden">
+        <!-- Abstract Background Pattern -->
+        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 32px 32px;"></div>
+        
+        <!-- Header -->
+        <div class="relative z-10">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center text-primary text-xl font-bold">
+                    <i class="fa-solid fa-staff-snake"></i>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">HealthDash</h1>
+            </div>
+            <h2 class="text-4xl font-light leading-snug mb-4">Institutional Health Screening <br><span class="font-bold text-secondary">& Analytics Platform</span></h2>
+            <p class="text-teal-100 text-lg max-w-md">Empowering schools and clinics with precision health data, batch analytics, and actionable medical reporting.</p>
+        </div>
+
+        <!-- Features -->
+        <div class="relative z-10 space-y-6">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-teal-800 flex items-center justify-center text-secondary">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white">Batch Measurement</h4>
+                    <p class="text-sm text-teal-200">Process hundreds of student/patient records rapidly.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-teal-800 flex items-center justify-center text-secondary">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white">User Analytics & WHO Comparison</h4>
+                    <p class="text-sm text-teal-200">Compare metrics instantly against global standards.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-teal-800 flex items-center justify-center text-secondary">
+                    <i class="fa-solid fa-file-medical"></i>
+                </div>
+                <div>
+                    <h4 class="font-semibold text-white">Secure Reporting</h4>
+                    <p class="text-sm text-teal-200">Generate encrypted, role-based medical reports.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trust Badge -->
+        <div class="relative z-10 flex items-center gap-3 bg-teal-800/50 p-4 rounded-xl border border-teal-600/30 w-max">
+            <i class="fa-solid fa-shield-halved text-success text-xl"></i>
+            <div>
+                <p class="text-sm font-semibold">Protected Healthcare Access</p>
+                <p class="text-xs text-teal-200">End-to-End Encrypted Data Pipeline</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE: Authentication Card -->
+    <div class="w-full lg:w-7/12 flex flex-col justify-center items-center p-6 sm:p-12 h-full overflow-y-auto">
+        
+        <div class="w-full max-w-md bg-white rounded-[18px] shadow-sm border border-slate-200 p-8">
+            <!-- Alert Banner (Hidden by default) -->
+            <div id="alertBox" class="hidden mb-6 p-4 rounded-lg text-sm font-medium flex items-center gap-2"></div>
+
+            <!-- Tab Navigation -->
+            <div class="flex border-b border-slate-200 mb-8">
+                <button onclick="switchTab('login')" id="tab-login" class="w-1/2 pb-3 text-center font-medium text-primary border-b-2 border-primary transition-colors">Sign In</button>
+                <button onclick="switchTab('register')" id="tab-register" class="w-1/2 pb-3 text-center font-medium text-slate-400 border-b-2 border-transparent hover:text-slate-600 transition-colors">Register Institution</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form id="loginForm" class="fade-in space-y-5" onsubmit="handleLogin(event)">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Email or Username</label>
+                    <input type="text" id="loginEmail" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" placeholder="admin@institution.edu" required>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                    <div class="relative">
+                        <input type="password" id="loginPassword" class="w-full px-4 py-2.5 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" placeholder="••••••••" required>
+                        <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                            <i class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Access Role</label>
+                    <div class="relative">
+                        <select class="w-full px-4 py-2.5 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white appearance-none cursor-pointer" required>
+                            <option value="" disabled selected>Select your role...</option>
+                            <option value="admin">Administrator</option>
+                            <option value="teacher">Teacher / Educator</option>
+                            <option value="nurse">School Nurse</option>
+                            <option value="clinic">Clinic Staff</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-4 top-3.5 text-slate-400 pointer-events-none text-sm"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between mt-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-primary focus:ring-primary">
+                        <span class="text-sm text-slate-600">Remember Me</span>
+                    </label>
+                    <a href="#" class="text-sm font-medium text-primary hover:text-teal-800 transition-colors">Forgot Password?</a>
+                </div>
+
+                <button type="submit" id="loginBtn" class="w-full bg-primary hover:bg-teal-800 text-white font-medium py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 mt-4 shadow-sm">
+                    <span>Sign In to Dashboard</span>
+                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                </button>
+            </form>
+
+            <!-- REGISTER FORM (Hidden by default) -->
+            <form id="registerForm" class="hidden fade-in space-y-4" onsubmit="handleRegister(event)">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Institution Name</label>
+                    <input type="text" class="w-full px-4 py-2 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Institution Type</label>
+                        <div class="relative">
+                            <select class="w-full px-4 py-2 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white appearance-none" required>
+                                <option value="school">School</option>
+                                <option value="clinic">Clinic</option>
+                                <option value="center">Health Center</option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-3 top-3 text-slate-400 pointer-events-none text-xs"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Admin Full Name</label>
+                        <input type="text" class="w-full px-4 py-2 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Official Email</label>
+                    <input type="email" class="w-full px-4 py-2 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" required>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+                        <input type="password" class="w-full px-4 py-2 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Confirm</label>
+                        <input type="password" class="w-full px-4 py-2 rounded-lg border border-slate-300 input-transition bg-slate-50 focus:bg-white" required>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-500 mt-2">By registering, you agree to our <a href="#" class="text-primary underline">Privacy Policy</a> regarding patient/student data handling.</p>
+
+                <button type="submit" id="registerBtn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-3 px-4 rounded-lg transition-colors mt-2 shadow-sm">
+                    Create Institution Account
+                </button>
+            </form>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 text-center text-sm text-slate-500 w-full max-w-md flex justify-between items-center">
+            <span class="flex items-center gap-1"><i class="fa-solid fa-lock text-xs text-slate-400"></i> SSL Secured</span>
+            <div class="space-x-4">
+                <a href="#" class="hover:text-primary transition-colors">Help / Support</a>
+                <a href="#" class="hover:text-primary transition-colors">Privacy</a>
+            </div>
+            <span>v2.4.1</span>
+        </div>
+
+    </div>
+
+    <script>
+        // Tab Switching Logic
+        function switchTab(tab) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const tabLogin = document.getElementById('tab-login');
+            const tabRegister = document.getElementById('tab-register');
+            const alertBox = document.getElementById('alertBox');
+            
+            alertBox.classList.add('hidden'); // Clear alerts on switch
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                
+                tabLogin.classList.add('text-primary', 'border-primary');
+                tabLogin.classList.remove('text-slate-400', 'border-transparent');
+                
+                tabRegister.classList.add('text-slate-400', 'border-transparent');
+                tabRegister.classList.remove('text-primary', 'border-primary');
+            } else {
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                
+                tabRegister.classList.add('text-primary', 'border-primary');
+                tabRegister.classList.remove('text-slate-400', 'border-transparent');
+                
+                tabLogin.classList.add('text-slate-400', 'border-transparent');
+                tabLogin.classList.remove('text-primary', 'border-primary');
+            }
+        }
+
+        // Toggle Password Visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Display Alert Box
+        function showAlert(type, message) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.classList.remove('hidden', 'bg-danger/10', 'text-danger', 'bg-success/10', 'text-success');
+            
+            if (type === 'error') {
+                alertBox.classList.add('bg-danger/10', 'text-danger');
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${message}`;
+            } else {
+                alertBox.classList.add('bg-success/10', 'text-success');
+                alertBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> ${message}`;
+            }
+        }
+
+        // Mock Login Handler
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const originalContent = btn.innerHTML;
+            
+            // Loading State
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...`;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            
+            setTimeout(() => {
+                const email = document.getElementById('loginEmail').value;
+                if(email.includes('error')) {
+                    showAlert('error', 'Invalid credentials or inactive account.');
+                } else {
+                    showAlert('success', 'Login successful. Redirecting to dashboard...');
+                    // In a real app, you would redirect here:
+                    window.location.href = 'dashboard.html';
+                }
+                
+                // Reset button
+                btn.innerHTML = originalContent;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+            }, 1500);
+        }
+
+        // Mock Register Handler
+        function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const originalContent = btn.innerHTML;
+            
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Setting up...`;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+            
+            setTimeout(() => {
+                showAlert('success', 'Institution registered successfully! Please check your email.');
+                btn.innerHTML = originalContent;
+                btn.classList.remove('opacity-80', 'cursor-not-allowed');
+                e.target.reset();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

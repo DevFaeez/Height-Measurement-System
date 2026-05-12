@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Platform | Institution Profile</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#0F766E',    
+                        'primary-dark': '#0B554F',
+                        secondary: '#38BDF8',  
+                        background: '#F8FAFC', 
+                        surface: '#FFFFFF',
+                        success: '#22C55E',    
+                        warning: '#F59E0B',    
+                        danger: '#EF4444',     
+                    },
+                    boxShadow: {
+                        'float': '0 24px 50px -12px rgba(15, 118, 110, 0.25)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.04)',
+                        'modal': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .modal-enter { animation: modalEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalEnter { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        
+        .hide-view { display: none !important; }
+        
+        /* Line Chart Animation */
+        .draw-line { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: drawLine 1.5s ease-out forwards; }
+        @keyframes drawLine { to { stroke-dashoffset: 0; } }
+    </style>
+</head>
+<body class="bg-background text-slate-800 font-sans h-screen w-screen overflow-hidden flex items-center p-4 lg:p-6 xl:p-8 gap-6 xl:gap-8 box-border bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-[#eef2f6] to-background">
+
+    <!-- 1. FIXED SIDEBAR -->
+    <aside class="w-[260px] h-[calc(100vh-3rem)] xl:h-[calc(100vh-4rem)] bg-gradient-to-b from-primary to-primary-dark rounded-[32px] shadow-float flex flex-col flex-shrink-0 relative overflow-hidden z-20">
+        
+        <div class="absolute inset-0 bg-white/5 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-secondary/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="px-8 py-10 relative z-10 flex items-center gap-3">
+            <div class="w-11 h-11 bg-white rounded-2xl flex items-center justify-center text-primary font-bold text-xl shadow-md transform transition-transform hover:scale-105">
+                <i class="fa-solid fa-staff-snake"></i>
+            </div>
+            <span class="font-bold tracking-wide text-xl text-white">HealthDash</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1 overflow-y-auto relative z-10 custom-scrollbar pb-6">
+            <a href="./dashboard.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/10 text-white font-medium shadow-sm border border-white/10 transition-all backdrop-blur-md">
+                <i class="fa-solid fa-border-all w-5 text-center text-secondary text-lg"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="./user.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-users w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Users</span>
+            </a>
+            <a href="./batch.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-cloud-arrow-up w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Batch Upload</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-list-ol w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Measurement</span>
+            </a>
+            <a href="./analytics.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-chart-pie w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-file-medical w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="p-4 relative z-10 border-t border-white/10 mt-auto">
+            <a href="./profile.html" class="flex items-center gap-4 px-5 py-3 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-person w-5 text-center text-lg"></i>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3 mt-1 rounded-2xl text-teal-100/70 hover:text-red-300 hover:bg-red-500/10 transition-all group">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- 2. MAIN CONTENT AREA -->
+    <main class="flex-1 h-full flex flex-col overflow-hidden relative z-10">
+        
+        <!-- Header -->
+        <header class="h-[88px] bg-surface rounded-[28px] shadow-card flex items-center justify-between px-8 flex-shrink-0 mb-6 border border-slate-100/50 backdrop-blur-xl slide-up">
+            <div class="flex flex-col">
+                <h1 class="text-xl font-bold text-slate-800 tracking-tight">Institution Profile</h1>
+                <p class="text-sm text-slate-500 font-medium mt-0.5">System Governance & Administration Center</p>
+            </div>
+        </header>
+
+        <!-- Scrollable Content Layout -->
+        <div class="flex-1 overflow-y-auto pr-2 pb-4 custom-scrollbar slide-up" style="animation-delay: 0.1s;">
+            
+            <!-- TOP ROW: Profile & Overview -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 mb-6">
+                
+                <!-- LEFT: Institution Profile Card (5/12) -->
+                <div class="xl:col-span-4 flex flex-col">
+                    <div class="bg-surface rounded-[28px] shadow-card border border-slate-100 overflow-hidden flex-1 relative">
+                        <!-- Cover Image -->
+                        <div class="h-32 bg-gradient-to-r from-primary to-secondary relative">
+                            <button onclick="openModal('editProfileModal')" class="absolute top-4 right-4 bg-white/20 hover:bg-white/40 text-white backdrop-blur-md w-8 h-8 rounded-full flex items-center justify-center transition-colors">
+                                <i class="fa-solid fa-pen text-sm"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- FIX: Added pt-16 so the text never hides under the absolute avatar -->
+                        <div class="px-8 pb-8 pt-16 relative">
+                            <!-- Avatar -->
+                            <div class="w-24 h-24 bg-white rounded-2xl p-1 absolute -top-12 left-8 shadow-sm">
+                                <div class="w-full h-full bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100">
+                                    <i class="fa-solid fa-school text-4xl text-primary"></i>
+                                </div>
+                            </div>
+                            
+                            <!-- Profile Text -->
+                            <div>
+                                <h2 class="text-2xl font-extrabold text-slate-800 mb-1" id="instName">SMK Springfield</h2>
+                                <span class="px-3 py-1 bg-teal-50 text-primary font-bold text-[10px] uppercase tracking-wider rounded-lg border border-teal-100 inline-block mb-6">Secondary School</span>
+                                
+                                <div class="space-y-4">
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-location-dot"></i></div>
+                                        <div>
+                                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Address</p>
+                                            <p class="text-sm font-semibold text-slate-700 leading-tight" id="instAddress">123 Education Drive,<br>Springfield District, 10450</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-envelope"></i></div>
+                                        <div>
+                                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Contact Email</p>
+                                            <p class="text-sm font-semibold text-slate-700" id="instEmail">admin@smkspringfield.edu</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-phone"></i></div>
+                                        <div>
+                                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Phone Number</p>
+                                            <p class="text-sm font-semibold text-slate-700" id="instPhone">+60 3-1234 5678</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-8 h-8 rounded-full bg-slate-50 text-slate-400 flex items-center justify-center flex-shrink-0 mt-0.5"><i class="fa-solid fa-fingerprint"></i></div>
+                                        <div>
+                                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Registration ID</p>
+                                            <p class="text-sm font-mono font-semibold text-slate-700" id="instReg">MOE-SCH-884920</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: System Overview (8/12) -->
+                <div class="xl:col-span-8 flex flex-col gap-6">
+                    
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-surface p-6 rounded-[28px] shadow-card border border-slate-100 flex flex-col justify-center">
+                            <div class="w-10 h-10 rounded-xl bg-teal-50 text-primary flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-users"></i></div>
+                            <p class="text-3xl font-black text-slate-800 mb-1">1,240</p>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Students</p>
+                        </div>
+                        <div class="bg-surface p-6 rounded-[28px] shadow-card border border-slate-100 flex flex-col justify-center">
+                            <div class="w-10 h-10 rounded-xl bg-blue-50 text-secondary flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-chalkboard-user"></i></div>
+                            <p class="text-3xl font-black text-slate-800 mb-1">42</p>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Classes</p>
+                        </div>
+                        <div class="bg-surface p-6 rounded-[28px] shadow-card border border-slate-100 flex flex-col justify-center">
+                            <div class="w-10 h-10 rounded-xl bg-green-50 text-success flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-ruler-combined"></i></div>
+                            <p class="text-3xl font-black text-slate-800 mb-1">3,850</p>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Measurements</p>
+                        </div>
+                        <div class="bg-surface p-6 rounded-[28px] shadow-card border border-slate-100 flex flex-col justify-center">
+                            <div class="w-10 h-10 rounded-xl bg-amber-50 text-warning flex items-center justify-center text-lg mb-3"><i class="fa-solid fa-user-tie"></i></div>
+                            <p class="text-3xl font-black text-slate-800 mb-1" id="statActiveStaff">--</p>
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Active Staff</p>
+                        </div>
+                    </div>
+
+                    <!-- FIX: Usage Activity Line Chart -->
+                    <div class="bg-surface p-6 rounded-[28px] shadow-card border border-slate-100 flex-1 flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-sm font-bold text-slate-800 uppercase tracking-widest">System Usage Activity (This Week)</h3>
+                            <span class="text-xs font-semibold text-slate-400 bg-slate-50 px-3 py-1 rounded-lg border border-slate-100">Measurements Logged</span>
+                        </div>
+                        
+                        <div class="flex-1 relative flex flex-col min-h-[160px]">
+                            <!-- Background Grid -->
+                            <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6 opacity-30 z-0">
+                                <div class="border-t border-dashed border-slate-300 w-full h-0"></div>
+                                <div class="border-t border-dashed border-slate-300 w-full h-0"></div>
+                                <div class="border-t border-dashed border-slate-300 w-full h-0"></div>
+                                <div class="border-t border-dashed border-slate-300 w-full h-0"></div>
+                            </div>
+                            
+                            <!-- SVG Line Graph -->
+                            <div class="relative flex-1 z-10 mb-6">
+                                <svg class="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 700 120" preserveAspectRatio="none">
+                                    <defs>
+                                        <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#0F766E" stop-opacity="0.3"/>
+                                            <stop offset="100%" stop-color="#0F766E" stop-opacity="0"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Area Fill -->
+                                    <polygon fill="url(#lineGrad)" points="50,120 50,100 150,60 250,15 350,45 450,85 550,115 650,118 650,120"></polygon>
+                                    <!-- Line Path -->
+                                    <polyline class="draw-line" fill="none" stroke="#0F766E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" points="50,100 150,60 250,15 350,45 450,85 550,115 650,118"></polyline>
+                                    
+                                    <!-- Data Points -->
+                                    <circle cx="50" cy="100" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    <circle cx="150" cy="60" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    <circle cx="250" cy="15" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    <circle cx="350" cy="45" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    <circle cx="450" cy="85" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    <circle cx="550" cy="115" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    <circle cx="650" cy="118" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                                    
+                                    <!-- Peak Highlight Label -->
+                                    <text x="250" y="5" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="bold">924</text>
+                                </svg>
+                            </div>
+                            
+                            <!-- X-Axis Labels -->
+                            <div class="flex justify-between w-full mt-auto px-4 sm:px-8 absolute bottom-0 left-0">
+                                <span class="text-[10px] font-bold text-slate-500 w-10 text-center">Mon</span>
+                                <span class="text-[10px] font-bold text-slate-500 w-10 text-center">Tue</span>
+                                <span class="text-[10px] font-black text-slate-800 w-10 text-center">Wed</span>
+                                <span class="text-[10px] font-bold text-slate-500 w-10 text-center">Thu</span>
+                                <span class="text-[10px] font-bold text-slate-500 w-10 text-center">Fri</span>
+                                <span class="text-[10px] font-bold text-slate-400 w-10 text-center">Sat</span>
+                                <span class="text-[10px] font-bold text-slate-400 w-10 text-center">Sun</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- BOTTOM ROW: Staff & Settings -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                
+                <!-- LEFT: Staff List (8/12) -->
+                <div class="xl:col-span-8 bg-surface rounded-[28px] shadow-card border border-slate-100 overflow-hidden flex flex-col">
+                    <!-- Header & Filters -->
+                    <div class="p-6 border-b border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-4">
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-user-shield text-slate-400"></i> Authorized Staff Registry</h2>
+                        
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="searchStaff" oninput="renderStaffTable()" placeholder="Search staff..." class="pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:border-primary outline-none transition-all w-48">
+                            </div>
+                            <select id="roleFilter" onchange="renderStaffTable()" class="bg-white border border-slate-200 text-sm font-semibold text-slate-600 rounded-lg px-3 py-2 outline-none cursor-pointer">
+                                <option value="All">All Roles</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Nurse">Nurse</option>
+                                <option value="Teacher">Teacher</option>
+                            </select>
+                            <button onclick="openModal('addStaffModal')" class="px-4 py-2 bg-primary text-white text-sm font-bold rounded-lg shadow-sm hover:bg-teal-800 transition-colors flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i> Add Staff
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="overflow-x-auto custom-scrollbar flex-1">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead class="bg-slate-50 border-b border-slate-200">
+                                <tr>
+                                    <th class="py-4 px-6 font-bold text-slate-500 text-[10px] uppercase tracking-wider">User Name</th>
+                                    <th class="py-4 px-6 font-bold text-slate-500 text-[10px] uppercase tracking-wider">Role</th>
+                                    <th class="py-4 px-6 font-bold text-slate-500 text-[10px] uppercase tracking-wider">Contact Email</th>
+                                    <th class="py-4 px-6 font-bold text-slate-500 text-[10px] uppercase tracking-wider">Status</th>
+                                    <th class="py-4 px-6 font-bold text-slate-500 text-[10px] uppercase tracking-wider text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffTableBody" class="divide-y divide-slate-100">
+                                <!-- Injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- RIGHT: Settings Quick Actions (4/12) -->
+                <div class="xl:col-span-4 bg-surface rounded-[28px] shadow-card border border-slate-100 p-6 flex flex-col">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-widest mb-6">System Configuration</h3>
+                    
+                    <div class="space-y-3 flex-1">
+                        <button class="w-full p-4 rounded-[20px] border border-slate-100 hover:border-primary bg-slate-50 hover:bg-teal-50 transition-all group text-left flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white text-primary flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform"><i class="fa-solid fa-sliders"></i></div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">Global Settings</p>
+                                    <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Preferences & Units</p>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-primary transition-colors"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 rounded-[20px] border border-slate-100 hover:border-primary bg-slate-50 hover:bg-teal-50 transition-all group text-left flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white text-secondary flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform"><i class="fa-solid fa-user-lock"></i></div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">Roles & Permissions</p>
+                                    <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Access Control</p>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-secondary transition-colors"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 rounded-[20px] border border-slate-100 hover:border-primary bg-slate-50 hover:bg-teal-50 transition-all group text-left flex items-center justify-between">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white text-success flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform"><i class="fa-solid fa-file-export"></i></div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">Data Export</p>
+                                    <p class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mt-0.5">Backup Records</p>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-success transition-colors"></i>
+                        </button>
+                        
+                        <button class="w-full p-4 rounded-[20px] border border-red-100 hover:border-danger bg-red-50 hover:bg-red-100 transition-all group text-left flex items-center justify-between mt-auto">
+                            <div class="flex items-center gap-4">
+                                <div class="w-10 h-10 rounded-full bg-white text-danger flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform"><i class="fa-solid fa-trash-can"></i></div>
+                                <div>
+                                    <p class="text-sm font-bold text-danger">Wipe School Data</p>
+                                    <p class="text-[10px] font-semibold text-red-400 uppercase tracking-wider mt-0.5">Danger Zone</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- MODALS SECTION -->
+
+    <!-- 1. Edit Profile Modal -->
+    <div id="editProfileModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-surface w-full max-w-xl rounded-[32px] shadow-modal border border-slate-200 overflow-hidden modal-enter relative m-4 flex flex-col">
+            <div class="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <h2 class="text-lg font-bold text-slate-800">Edit Institution Profile</h2>
+                <button onclick="closeModal('editProfileModal')" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-8 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Institution Name</label>
+                    <input type="text" id="editInstName" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold text-slate-800" value="SMK Springfield">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Address</label>
+                    <textarea id="editInstAddress" rows="2" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold text-slate-800">123 Education Drive, Springfield District, 10450</textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Contact Email</label>
+                        <input type="email" id="editInstEmail" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold text-slate-800" value="admin@smkspringfield.edu">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Phone Number</label>
+                        <input type="text" id="editInstPhone" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold text-slate-800" value="+60 3-1234 5678">
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+                <button onclick="closeModal('editProfileModal')" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors">Cancel</button>
+                <button onclick="saveProfile()" class="px-5 py-2.5 bg-primary text-white font-bold rounded-xl shadow-sm hover:bg-teal-800 transition-colors">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Add Staff Modal -->
+    <div id="addStaffModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-surface w-full max-w-lg rounded-[32px] shadow-modal border border-slate-200 overflow-hidden modal-enter relative m-4 flex flex-col">
+            <div class="p-6 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2"><i class="fa-solid fa-user-plus text-primary"></i> Register New Staff</h2>
+                <button onclick="closeModal('addStaffModal')" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center transition-colors"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-8 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Full Name</label>
+                    <input type="text" id="newStaffName" placeholder="e.g. Dr. Aisyah" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">System Role</label>
+                    <select id="newStaffRole" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold cursor-pointer">
+                        <option value="Admin">Administrator</option>
+                        <option value="Nurse" selected>School Nurse</option>
+                        <option value="Teacher">Teacher</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Official Email</label>
+                    <input type="email" id="newStaffEmail" placeholder="email@school.edu" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:border-primary outline-none transition-all font-semibold">
+                </div>
+            </div>
+            <div class="p-6 border-t border-slate-100 bg-slate-50 flex justify-end gap-3">
+                <button onclick="closeModal('addStaffModal')" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition-colors">Cancel</button>
+                <button onclick="addStaff()" class="px-5 py-2.5 bg-primary text-white font-bold rounded-xl shadow-sm hover:bg-teal-800 transition-colors">Add User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. View Staff Detail Popup -->
+    <div id="viewStaffModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-surface w-full max-w-sm rounded-[32px] shadow-modal border border-slate-200 overflow-hidden modal-enter relative m-4 flex flex-col">
+            <button onclick="closeModal('viewStaffModal')" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/40 text-white flex items-center justify-center transition-colors z-20"><i class="fa-solid fa-xmark"></i></button>
+            
+            <div class="h-24 bg-gradient-to-r from-slate-700 to-slate-800 relative"></div>
+            
+            <div class="px-6 pb-6 relative text-center">
+                <div id="vStaffAvatar" class="w-20 h-20 bg-primary text-white rounded-[20px] shadow-md border-4 border-white flex items-center justify-center text-2xl font-black absolute -top-10 left-1/2 -translate-x-1/2">
+                    JD
+                </div>
+                
+                <div class="mt-14">
+                    <h2 class="text-xl font-bold text-slate-800 mb-1" id="vStaffName">John Doe</h2>
+                    <span id="vStaffRoleBadge" class="px-2.5 py-1 text-[10px] font-extrabold uppercase rounded border inline-block mb-4">Role</span>
+                    
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-100 text-left space-y-3">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Email Address</p>
+                            <p class="text-sm font-semibold text-slate-800" id="vStaffEmail">email@domain.com</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Account Status</p>
+                            <p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5" id="vStaffStatus"><div id="vStatusDot" class="w-2 h-2 rounded-full"></div> <span>Status</span></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex gap-3">
+                    <button class="flex-1 py-2 bg-slate-100 text-slate-600 font-bold rounded-xl hover:bg-slate-200 transition-colors text-sm">Reset Password</button>
+                    <button class="flex-1 py-2 border border-red-200 text-danger bg-red-50 font-bold rounded-xl hover:bg-red-100 transition-colors text-sm">Deactivate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // MOCK DATA
+        let staffList = [
+            { id: 1, name: "Dr. Sarah Jenkins", role: "Admin", email: "sarah.admin@school.edu", status: "Active" },
+            { id: 2, name: "Nurse Aminah", role: "Nurse", email: "aminah.n@school.edu", status: "Active" },
+            { id: 3, name: "Mr. Wong Teck", role: "Teacher", email: "wong.t@school.edu", status: "Active" },
+            { id: 4, name: "Puan Norhaliza", role: "Teacher", email: "norhaliza@school.edu", status: "Inactive" },
+            { id: 5, name: "Dr. Ramesh", role: "Nurse", email: "ramesh@school.edu", status: "Active" },
+        ];
+
+        // INIT
+        window.onload = () => {
+            renderStaffTable();
+        };
+
+        // STAFF TABLE LOGIC
+        const getRoleBadge = (role) => {
+            switch(role) {
+                case 'Admin': return 'bg-teal-50 text-primary border-teal-200';
+                case 'Nurse': return 'bg-blue-50 text-secondary border-blue-200';
+                case 'Teacher': return 'bg-slate-100 text-slate-600 border-slate-200';
+                default: return 'bg-slate-50 text-slate-500 border-slate-200';
+            }
+        };
+
+        function renderStaffTable() {
+            const term = document.getElementById('searchStaff').value.toLowerCase();
+            const role = document.getElementById('roleFilter').value;
+            const tbody = document.getElementById('staffTableBody');
+            
+            let filtered = staffList.filter(s => {
+                const matchName = s.name.toLowerCase().includes(term) || s.email.toLowerCase().includes(term);
+                const matchRole = role === 'All' || s.role === role;
+                return matchName && matchRole;
+            });
+
+            // Update Active Staff Count
+            const activeCount = staffList.filter(s => s.status === 'Active').length;
+            document.getElementById('statActiveStaff').innerText = activeCount;
+
+            tbody.innerHTML = '';
+            
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500 font-medium text-sm">No staff members found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(s => {
+                const initials = s.name.replace('Dr.','').replace('Mr.','').replace('Puan','').trim().split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+                const badge = getRoleBadge(s.role);
+                const statColor = s.status === 'Active' ? 'text-success bg-green-50' : 'text-slate-400 bg-slate-100';
+                const statDot = s.status === 'Active' ? 'bg-success' : 'bg-slate-400';
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/80 transition-colors border-l-4 border-transparent hover:border-primary group">
+                        <td class="py-3 px-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-[10px] group-hover:bg-primary group-hover:text-white transition-colors">
+                                    ${initials}
+                                </div>
+                                <span class="font-bold text-slate-800 text-sm">${s.name}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-6">
+                            <span class="px-2 py-1 text-[9px] font-extrabold uppercase rounded border ${badge}">${s.role}</span>
+                        </td>
+                        <td class="py-3 px-6 text-sm font-medium text-slate-500">
+                            ${s.email}
+                        </td>
+                        <td class="py-3 px-6">
+                            <span class="px-2.5 py-1 rounded border border-transparent text-[10px] font-bold flex items-center gap-1.5 w-max ${statColor}">
+                                <div class="w-1.5 h-1.5 rounded-full ${statDot}"></div> ${s.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-6 text-right">
+                            <button onclick="viewStaff(${s.id})" class="px-3 py-1.5 bg-white border border-slate-200 text-primary text-xs font-bold rounded-lg shadow-sm hover:bg-slate-50 hover:border-primary transition-all">
+                                Manage
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // MODAL HANDLERS
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // EDIT PROFILE LOGIC
+        function saveProfile() {
+            const name = document.getElementById('editInstName').value;
+            const address = document.getElementById('editInstAddress').value.replace(/\n/g, '<br>');
+            const email = document.getElementById('editInstEmail').value;
+            const phone = document.getElementById('editInstPhone').value;
+
+            document.getElementById('instName').innerText = name;
+            document.getElementById('instAddress').innerHTML = address;
+            document.getElementById('instEmail').innerText = email;
+            document.getElementById('instPhone').innerText = phone;
+
+            closeModal('editProfileModal');
+        }
+
+        // ADD STAFF LOGIC
+        function addStaff() {
+            const name = document.getElementById('newStaffName').value;
+            const role = document.getElementById('newStaffRole').value;
+            const email = document.getElementById('newStaffEmail').value;
+
+            if(!name || !email) return alert("Please fill required fields.");
+
+            staffList.push({
+                id: staffList.length + 1,
+                name: name,
+                role: role,
+                email: email,
+                status: "Active"
+            });
+
+            renderStaffTable();
+            closeModal('addStaffModal');
+            
+            // clear form
+            document.getElementById('newStaffName').value = '';
+            document.getElementById('newStaffEmail').value = '';
+        }
+
+        // VIEW STAFF DETAIL LOGIC
+        function viewStaff(id) {
+            const s = staffList.find(x => x.id === id);
+            if(!s) return;
+
+            const initials = s.name.replace('Dr.','').replace('Mr.','').replace('Puan','').trim().split(' ').map(n=>n[0]).join('').substring(0,2).toUpperCase();
+            
+            document.getElementById('vStaffAvatar').innerText = initials;
+            document.getElementById('vStaffName').innerText = s.name;
+            document.getElementById('vStaffEmail').innerText = s.email;
+            
+            const badge = document.getElementById('vStaffRoleBadge');
+            badge.innerText = s.role;
+            badge.className = `px-2.5 py-1 text-[10px] font-extrabold uppercase rounded border inline-block mb-4 ${getRoleBadge(s.role)}`;
+
+            const dot = document.getElementById('vStatusDot');
+            dot.className = `w-2 h-2 rounded-full ${s.status === 'Active' ? 'bg-success' : 'bg-slate-400'}`;
+            document.getElementById('vStaffStatus').innerHTML = `${dot.outerHTML} <span>${s.status}</span>`;
+
+            openModal('viewStaffModal');
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            ['editProfileModal', 'addStaffModal', 'viewStaffModal'].forEach(id => {
+                const modal = document.getElementById(id);
+                if (event.target === modal) closeModal(id);
+            });
+        }
+    </script>
+</body>
+</html>

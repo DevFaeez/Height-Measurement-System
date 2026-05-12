@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Platform | Analytics</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#0F766E',    
+                        'primary-dark': '#0B554F',
+                        secondary: '#38BDF8',  
+                        background: '#F8FAFC', 
+                        surface: '#FFFFFF',
+                        success: '#22C55E',    
+                        warning: '#F59E0B',    
+                        danger: '#EF4444',     
+                        underweight: '#38BDF8' 
+                    },
+                    boxShadow: {
+                        'float': '0 24px 50px -12px rgba(15, 118, 110, 0.25)',
+                        'card': '0 4px 20px -2px rgba(0, 0, 0, 0.05)',
+                        'modal': '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Scrollbar styling */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Smooth Animations */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .slide-up { animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .modal-enter { animation: modalEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes modalEnter { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        
+        .hide-view { display: none !important; }
+        
+        /* Bar Chart Grow Animation */
+        .bar-grow { transform-origin: bottom; transition: height 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    </style>
+</head>
+<body class="bg-background text-slate-800 font-sans h-screen w-screen overflow-hidden flex items-center p-4 lg:p-6 xl:p-8 gap-6 xl:gap-8 box-border">
+
+    <!-- 1. FIXED SIDEBAR -->
+    <aside class="w-[260px] h-[calc(100vh-3rem)] xl:h-[calc(100vh-4rem)] bg-gradient-to-b from-primary to-primary-dark rounded-[32px] shadow-float flex flex-col flex-shrink-0 relative overflow-hidden z-20">
+        
+        <div class="absolute inset-0 bg-white/5 pointer-events-none"></div>
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-secondary/20 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="px-8 py-10 relative z-10 flex items-center gap-3">
+            <div class="w-11 h-11 bg-white rounded-2xl flex items-center justify-center text-primary font-bold text-xl shadow-md transform transition-transform hover:scale-105">
+                <i class="fa-solid fa-staff-snake"></i>
+            </div>
+            <span class="font-bold tracking-wide text-xl text-white">HealthDash</span>
+        </div>
+
+        <nav class="flex-1 px-4 space-y-1 overflow-y-auto relative z-10 custom-scrollbar pb-6">
+            <a href="./dashboard.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-white/10 text-white font-medium shadow-sm border border-white/10 transition-all backdrop-blur-md">
+                <i class="fa-solid fa-border-all w-5 text-center text-secondary text-lg"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="./user.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-users w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Users</span>
+            </a>
+            <a href="./batch.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-cloud-arrow-up w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Batch Upload</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-list-ol w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Measurement</span>
+            </a>
+            <a href="./analytics.html" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-chart-pie w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3.5 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-file-medical w-5 text-center group-hover:text-secondary transition-colors text-lg"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="p-4 relative z-10 border-t border-white/10 mt-auto">
+            <a href="./profile.html" class="flex items-center gap-4 px-5 py-3 rounded-2xl text-teal-100/70 hover:text-white hover:bg-white/5 transition-all group">
+                <i class="fa-solid fa-person w-5 text-center text-lg"></i>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="flex items-center gap-4 px-5 py-3 mt-1 rounded-2xl text-teal-100/70 hover:text-red-300 hover:bg-red-500/10 transition-all group">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-lg"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- 2. MAIN CONTENT AREA -->
+    <main class="flex-1 h-full flex flex-col overflow-hidden relative z-10">
+        
+        <!-- Header -->
+        <header class="h-20 bg-surface rounded-[20px] shadow-card flex items-center justify-between px-8 flex-shrink-0 mb-6 border border-slate-100">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800 tracking-tight" id="headerTitle">Analytics Intelligence</h1>
+                <p class="text-sm text-slate-500 font-medium" id="headerSubtitle">Select a class to begin analysis</p>
+            </div>
+            <div id="headerActions" class="hidden">
+                <button onclick="switchView('view-class-selection')" class="px-4 py-2 bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm font-semibold rounded-xl transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i> Change Class
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic Views Container -->
+        <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar" id="viewContainer">
+
+            <!-- VIEW 1: CLASS SELECTION -->
+            <div id="view-class-selection" class="max-w-5xl mx-auto py-4 fade-in">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="classGrid">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+
+            <!-- VIEW 2: ANALYTICS SPLIT LAYOUT -->
+            <div id="view-analytics" class="hide-view h-full flex flex-col lg:flex-row gap-6 pb-6 slide-up">
+                
+                <!-- LEFT PANEL: Class Analytics -->
+                <div class="w-full lg:w-7/12 flex flex-col gap-6 overflow-y-auto custom-scrollbar pr-2">
+                    
+                    <!-- Top Stat Cards -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-surface p-5 rounded-[20px] shadow-card border border-slate-100">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Total Enrolled</p>
+                            <p class="text-2xl font-black text-slate-800" id="statTotalStudents">--</p>
+                        </div>
+                        <div class="bg-surface p-5 rounded-[20px] shadow-card border border-slate-100">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Avg Height</p>
+                            <p class="text-2xl font-black text-slate-800"><span id="statAvgHeight">--</span><span class="text-sm text-slate-400 font-semibold ml-1">cm</span></p>
+                        </div>
+                        <div class="bg-surface p-5 rounded-[20px] shadow-card border border-slate-100">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">Avg BMI</p>
+                            <p class="text-2xl font-black text-primary" id="statAvgBmi">--</p>
+                        </div>
+                        <div class="bg-surface p-5 rounded-[20px] shadow-card border border-slate-100">
+                            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">High Risk %</p>
+                            <p class="text-2xl font-black text-danger"><span id="statRisk">--</span><span class="text-lg">%</span></p>
+                        </div>
+                    </div>
+
+                    <!-- BMI Distribution Breakdown -->
+                    <div class="bg-surface p-6 rounded-[20px] shadow-card border border-slate-100">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-widest mb-4">BMI Risk Distribution</h3>
+                        <div class="space-y-4">
+                            <!-- Normal -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-600">Normal Range</span>
+                                    <span class="text-success" id="distNormalVal">65%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                    <div class="bg-success h-2.5 rounded-full transition-all duration-1000" id="distNormalBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Underweight -->
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1">
+                                    <span class="text-slate-600">Underweight</span>
+                                    <span class="text-underweight" id="distUnderVal">15%</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                    <div class="bg-underweight h-2.5 rounded-full transition-all duration-1000" id="distUnderBar" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <!-- Overweight & Obese -->
+                            <div class="flex gap-4">
+                                <div class="flex-1">
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-600">Overweight</span>
+                                        <span class="text-warning" id="distOverVal">12%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                        <div class="bg-warning h-2.5 rounded-full transition-all duration-1000" id="distOverBar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between text-xs font-bold mb-1">
+                                        <span class="text-slate-600">Obese</span>
+                                        <span class="text-danger" id="distObeseVal">8%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2.5">
+                                        <div class="bg-danger h-2.5 rounded-full transition-all duration-1000" id="distObeseBar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Trend Visualization (CSS Bar Chart) -->
+                    <div class="bg-surface p-6 rounded-[20px] shadow-card border border-slate-100 flex-1 flex flex-col">
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-widest mb-6">Height Distribution (cm)</h3>
+                        
+                        <div class="flex-1 relative flex items-end justify-between px-2 sm:px-6 pb-6 border-b border-slate-200 mt-4 h-48">
+                            <!-- Background Grid Lines -->
+                            <div class="absolute inset-0 flex flex-col justify-between pointer-events-none pb-6 opacity-30">
+                                <div class="border-t border-dashed border-slate-400 w-full h-0"></div>
+                                <div class="border-t border-dashed border-slate-400 w-full h-0"></div>
+                                <div class="border-t border-dashed border-slate-400 w-full h-0"></div>
+                                <div class="border-t border-dashed border-slate-400 w-full h-0"></div>
+                            </div>
+
+                            <!-- FIX: Added 'h-full justify-end' so percentage heights scale properly from bottom -->
+                            <div class="flex flex-col items-center justify-end w-full h-full group relative z-10">
+                                <div id="hBar1" class="w-full max-w-[40px] bg-primary/20 hover:bg-primary/40 rounded-t-lg bar-grow transition-colors" style="height: 0%;"></div>
+                                <span class="absolute -bottom-6 text-[10px] font-bold text-slate-500">&lt;140</span>
+                            </div>
+                            <div class="flex flex-col items-center justify-end w-full h-full group relative z-10">
+                                <div id="hBar2" class="w-full max-w-[40px] bg-primary/40 hover:bg-primary/60 rounded-t-lg bar-grow transition-colors" style="height: 0%;"></div>
+                                <span class="absolute -bottom-6 text-[10px] font-bold text-slate-500">141-150</span>
+                            </div>
+                            <div class="flex flex-col items-center justify-end w-full h-full group relative z-10">
+                                <div id="hBar3" class="w-full max-w-[40px] bg-primary hover:bg-primary-dark rounded-t-lg bar-grow transition-colors shadow-sm" style="height: 0%;"></div>
+                                <span class="absolute -bottom-6 text-[10px] font-bold text-slate-800">151-160</span>
+                            </div>
+                            <div class="flex flex-col items-center justify-end w-full h-full group relative z-10">
+                                <div id="hBar4" class="w-full max-w-[40px] bg-primary/40 hover:bg-primary/60 rounded-t-lg bar-grow transition-colors" style="height: 0%;"></div>
+                                <span class="absolute -bottom-6 text-[10px] font-bold text-slate-500">161-170</span>
+                            </div>
+                            <div class="flex flex-col items-center justify-end w-full h-full group relative z-10">
+                                <div id="hBar5" class="w-full max-w-[40px] bg-primary/20 hover:bg-primary/40 rounded-t-lg bar-grow transition-colors" style="height: 0%;"></div>
+                                <span class="absolute -bottom-6 text-[10px] font-bold text-slate-500">&gt;170</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: Student List (5/12 approx) -->
+                <div class="w-full lg:w-5/12 bg-surface rounded-[20px] shadow-card border border-slate-100 flex flex-col overflow-hidden">
+                    
+                    <!-- Search & Sort Header -->
+                    <div class="p-5 border-b border-slate-100 bg-slate-50/50 space-y-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="searchInput" placeholder="Search name or IC..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:border-secondary outline-none transition-all">
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Class Roster</span>
+                            <select id="sortSelect" class="bg-white border border-slate-200 text-xs font-bold text-slate-600 rounded-lg px-2 py-1.5 outline-none cursor-pointer">
+                                <option value="name">Sort by Name</option>
+                                <option value="heightDesc">Height: High-Low</option>
+                                <option value="heightAsc">Height: Low-High</option>
+                                <option value="bmi">BMI Risk Level</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Scrollable List -->
+                    <div class="flex-1 overflow-y-auto p-3 space-y-2 custom-scrollbar" id="studentList">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 3. STUDENT DETAIL MODAL -->
+    <div id="studentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden transition-opacity">
+        <div class="bg-surface w-full max-w-5xl rounded-[24px] shadow-modal border border-slate-200 overflow-hidden modal-enter relative m-4 md:m-8 flex flex-col max-h-[90vh]">
+            
+            <button onclick="closeModal()" class="absolute top-5 right-5 w-8 h-8 flex items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition-colors z-20">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <!-- Modal Header -->
+            <div class="px-8 py-6 border-b border-slate-100 bg-slate-50 flex items-center gap-5 flex-shrink-0">
+                <div id="modalAvatar" class="w-14 h-14 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold shadow-sm">
+                    JD
+                </div>
+                <div>
+                    <h2 id="modalName" class="text-2xl font-bold text-slate-800 tracking-tight">John Doe</h2>
+                    <div class="flex gap-3 mt-1">
+                        <span class="text-sm font-medium text-slate-500"><i class="fa-regular fa-id-card"></i> <span id="modalIc">000000-00-0000</span></span>
+                        <span class="text-sm font-bold text-primary bg-teal-50 px-2 py-0.5 rounded border border-teal-100" id="modalClassBadge">1 Alpha</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Body (Grid Layout) -->
+            <div class="p-8 overflow-y-auto custom-scrollbar grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Left: Measurement History -->
+                <div class="flex flex-col">
+                    <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Measurement History</h3>
+                    <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-3" id="historyList">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Right: Charts & WHO Comparison -->
+                <div class="flex flex-col gap-6">
+                    
+                    <!-- WHO Comparison Panel -->
+                    <div class="bg-slate-50 p-5 rounded-[20px] border border-slate-200" id="whoPanel">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">WHO Standard Comparison</h3>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl shadow-sm" id="whoIconBox">
+                                <i class="fa-solid fa-check"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800" id="whoStatusTitle">Normal Growth Range</h4>
+                                <p class="text-sm text-slate-500 mt-0.5" id="whoStatusDesc">Current height and BMI align with WHO expected growth charts for this age group.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Growth Line Chart -->
+                    <div class="bg-white p-6 rounded-[20px] border border-slate-200 flex-1 flex flex-col">
+                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4">Height Growth Trend (cm)</h3>
+                        <div class="relative flex-1 min-h-[200px]" id="growthChartWrapper">
+                            <!-- SVG will be dynamically injected here to ensure proper rendering -->
+                        </div>
+                        <!-- X-Axis Labels -->
+                        <div class="flex justify-between mt-3 text-[10px] font-bold text-slate-400 uppercase px-3" id="chartLabels">
+                            <!-- Injected via JS -->
+                        </div>
+                        <div class="flex gap-4 mt-4 justify-center text-[10px] font-bold">
+                            <span class="flex items-center gap-1.5"><div class="w-3 h-0.5 bg-primary"></div> Student</span>
+                            <span class="flex items-center gap-1.5"><div class="w-3 h-0.5 bg-slate-400 border border-dashed"></div> Expected Standard</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        /* =========================================================
+           1. DATA GENERATION (MOCK DB)
+        ========================================================= */
+        const classesDb = [
+            { id: 'c1', name: '1 Alpha', total: 32, avgHeight: 148, risk: 'Low' },
+            { id: 'c2', name: '2 Beta', total: 28, avgHeight: 154, risk: 'Medium' },
+            { id: 'c3', name: '3 Omega', total: 30, avgHeight: 161, risk: 'High' },
+            { id: 'c4', name: '4 Science', total: 25, avgHeight: 166, risk: 'Low' }
+        ];
+
+        const generateStudents = (classId, count) => {
+            const data = [];
+            const names = ['Ahmad Faizal', 'Sarah Jenkins', 'Marcus Wong', 'Siti Nurhaliza', 'David Kumar', 'Priya Raj', 'Lim Wei Jian', 'Nurul Huda'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May'];
+            
+            for(let i=0; i<count; i++) {
+                const baseHeight = 135 + Math.random() * 40; // Heights between 135 and 175
+                let currentHeight = baseHeight;
+                const history = [];
+                
+                // Generate 5 months of history
+                for(let m=0; m<5; m++) {
+                    currentHeight += Math.random() * 1.5; // grows slightly
+                    const w = currentHeight * 0.3 + (Math.random() * 10 - 5);
+                    const bmi = (w / Math.pow(currentHeight/100, 2)).toFixed(1);
+                    
+                    let stat = 'Normal';
+                    if(bmi < 18.5) stat = 'Underweight';
+                    else if(bmi > 25 && bmi < 30) stat = 'Overweight';
+                    else if(bmi >= 30) stat = 'Obese';
+
+                    // Exact dates
+                    const day = Math.floor(Math.random()*28)+1;
+                    history.push({
+                        month: months[m],
+                        date: `${day.toString().padStart(2,'0')} ${months[m]} 2024`,
+                        height: currentHeight.toFixed(1),
+                        weight: w.toFixed(1),
+                        bmi: bmi,
+                        status: stat
+                    });
+                }
+
+                const latest = history[history.length - 1];
+
+                data.push({
+                    id: `${classId}-s${i}`,
+                    classId: classId,
+                    name: names[i % names.length] + (i >= names.length ? ` ${i}` : ''),
+                    ic: `0812${Math.floor(Math.random()*30+1).toString().padStart(2,'0')}-14-${Math.floor(1000+Math.random()*9000)}`,
+                    latestHeight: parseFloat(latest.height),
+                    latestBmi: parseFloat(latest.bmi),
+                    status: latest.status,
+                    history: history.reverse() // latest first for table
+                });
+            }
+            return data;
+        };
+
+        let allStudents = [];
+        classesDb.forEach(c => {
+            allStudents = allStudents.concat(generateStudents(c.id, c.total));
+        });
+
+        // State
+        let currentClass = null;
+        let filteredStudents = [];
+
+        /* =========================================================
+           2. VIEW ROUTING & INITIALIZATION
+        ========================================================= */
+        function switchView(viewId) {
+            document.getElementById('view-class-selection').classList.add('hide-view');
+            document.getElementById('view-analytics').classList.add('hide-view');
+            
+            document.getElementById(viewId).classList.remove('hide-view');
+
+            if(viewId === 'view-class-selection') {
+                document.getElementById('headerTitle').innerText = 'Analytics Intelligence';
+                document.getElementById('headerSubtitle').innerText = 'Select a class to begin analysis';
+                document.getElementById('headerActions').classList.add('hidden');
+                renderClassGrid();
+            } else {
+                document.getElementById('headerActions').classList.remove('hidden');
+            }
+        }
+
+        window.onload = () => {
+            switchView('view-class-selection');
+            
+            // Attach Listeners
+            document.getElementById('searchInput').addEventListener('input', updateStudentList);
+            document.getElementById('sortSelect').addEventListener('change', updateStudentList);
+        };
+
+        /* =========================================================
+           3. CLASS SELECTION RENDERING
+        ========================================================= */
+        function renderClassGrid() {
+            const grid = document.getElementById('classGrid');
+            grid.innerHTML = '';
+            
+            classesDb.forEach(c => {
+                const riskColor = c.risk === 'Low' ? 'text-success bg-green-50' : (c.risk === 'Medium' ? 'text-warning bg-amber-50' : 'text-danger bg-red-50');
+                const riskDot = c.risk === 'Low' ? 'bg-success' : (c.risk === 'Medium' ? 'bg-warning' : 'bg-danger');
+
+                grid.innerHTML += `
+                    <button onclick="loadClassAnalytics('${c.id}')" class="bg-surface p-6 rounded-[20px] shadow-card border border-slate-100 hover:border-primary hover:shadow-md transition-all text-left group flex flex-col">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-12 h-12 bg-slate-50 text-slate-500 rounded-xl flex items-center justify-center text-xl group-hover:bg-teal-50 group-hover:text-primary transition-colors">
+                                <i class="fa-solid fa-chalkboard-user"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded border border-transparent text-xs font-bold flex items-center gap-1.5 ${riskColor}">
+                                <div class="w-1.5 h-1.5 rounded-full ${riskDot}"></div> ${c.risk} Risk
+                            </span>
+                        </div>
+                        <h3 class="font-black text-slate-800 text-xl mb-1">${c.name}</h3>
+                        <p class="text-sm font-medium text-slate-500 mb-4">${c.total} Students Enrolled</p>
+                        
+                        <div class="mt-auto pt-4 border-t border-slate-100 flex justify-between items-center w-full">
+                            <span class="text-xs font-bold text-slate-400 uppercase">Avg Height</span>
+                            <span class="text-sm font-bold text-slate-800">${c.avgHeight} cm</span>
+                        </div>
+                    </button>
+                `;
+            });
+        }
+
+        /* =========================================================
+           4. ANALYTICS DASHBOARD RENDERING
+        ========================================================= */
+        function loadClassAnalytics(classId) {
+            currentClass = classesDb.find(c => c.id === classId);
+            filteredStudents = allStudents.filter(s => s.classId === classId);
+            
+            // Update Header
+            document.getElementById('headerTitle').innerText = `${currentClass.name} Analytics`;
+            document.getElementById('headerSubtitle').innerText = 'Class overview and individual student monitoring';
+
+            // Calculate Stats
+            let totalBmi = 0;
+            let counts = { 'Normal': 0, 'Underweight': 0, 'Overweight': 0, 'Obese': 0 };
+            let b1=0, b2=0, b3=0, b4=0, b5=0; // Bar chart counters
+            
+            filteredStudents.forEach(s => {
+                totalBmi += s.latestBmi;
+                counts[s.status] = (counts[s.status] || 0) + 1;
+
+                // Tally heights for the bar chart
+                if(s.latestHeight < 140) b1++;
+                else if(s.latestHeight <= 150) b2++;
+                else if(s.latestHeight <= 160) b3++;
+                else if(s.latestHeight <= 170) b4++;
+                else b5++;
+            });
+            
+            const avgBmi = (totalBmi / filteredStudents.length).toFixed(1);
+            const highRiskPerc = Math.round(((counts['Overweight'] + counts['Obese']) / filteredStudents.length) * 100);
+
+            // Populate Left Panel Stats
+            document.getElementById('statTotalStudents').innerText = currentClass.total;
+            document.getElementById('statAvgHeight').innerText = currentClass.avgHeight;
+            document.getElementById('statAvgBmi').innerText = avgBmi;
+            document.getElementById('statRisk').innerText = highRiskPerc || 0;
+
+            // Populate Progress Bars
+            const updateBar = (id, count) => {
+                const perc = Math.round((count / filteredStudents.length) * 100) || 0;
+                document.getElementById(`${id}Val`).innerText = `${perc}%`;
+                setTimeout(() => { document.getElementById(`${id}Bar`).style.width = `${perc}%`; }, 100);
+            };
+            updateBar('distNormal', counts['Normal']);
+            updateBar('distUnder', counts['Underweight']);
+            updateBar('distOver', counts['Overweight']);
+            updateBar('distObese', counts['Obese']);
+
+            // Update Dynamic Height Bar Chart
+            const maxB = Math.max(b1, b2, b3, b4, b5) || 1; // Prevent division by zero
+            setTimeout(() => {
+                document.getElementById('hBar1').style.height = `${(b1/maxB)*100}%`;
+                document.getElementById('hBar2').style.height = `${(b2/maxB)*100}%`;
+                document.getElementById('hBar3').style.height = `${(b3/maxB)*100}%`;
+                document.getElementById('hBar4').style.height = `${(b4/maxB)*100}%`;
+                document.getElementById('hBar5').style.height = `${(b5/maxB)*100}%`;
+            }, 100);
+
+            // Render Right Panel List
+            document.getElementById('searchInput').value = '';
+            document.getElementById('sortSelect').value = 'name';
+            updateStudentList();
+
+            switchView('view-analytics');
+        }
+
+        // Student List Logic
+        const getStatusBadge = (status) => {
+            switch(status) {
+                case 'Normal': return 'bg-green-50 text-success border-green-200';
+                case 'Underweight': return 'bg-blue-50 text-underweight border-blue-200';
+                case 'Overweight': return 'bg-amber-50 text-warning border-amber-200';
+                case 'Obese': return 'bg-red-50 text-danger border-red-200';
+                default: return 'bg-slate-50 text-slate-500 border-slate-200';
+            }
+        };
+
+        function updateStudentList() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const sort = document.getElementById('sortSelect').value;
+            const container = document.getElementById('studentList');
+            
+            let list = allStudents.filter(s => s.classId === currentClass.id);
+
+            // Filter
+            if (term) {
+                list = list.filter(s => s.name.toLowerCase().includes(term) || s.ic.includes(term));
+            }
+
+            // Sort
+            if(sort === 'name') list.sort((a,b) => a.name.localeCompare(b.name));
+            if(sort === 'heightDesc') list.sort((a,b) => b.latestHeight - a.latestHeight);
+            if(sort === 'heightAsc') list.sort((a,b) => a.latestHeight - b.latestHeight);
+            if(sort === 'bmi') {
+                const riskOrder = { 'Obese': 4, 'Overweight': 3, 'Underweight': 2, 'Normal': 1 };
+                list.sort((a,b) => riskOrder[b.status] - riskOrder[a.status]);
+            }
+
+            container.innerHTML = '';
+            list.forEach(s => {
+                const badge = getStatusBadge(s.status);
+                const initials = s.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+                
+                container.innerHTML += `
+                    <div onclick="openModal('${s.id}')" class="p-4 bg-white border border-slate-100 rounded-xl hover:border-primary hover:shadow-md transition-all cursor-pointer flex items-center justify-between group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-slate-50 text-slate-600 font-bold flex items-center justify-center text-xs group-hover:bg-primary group-hover:text-white transition-colors">
+                                ${initials}
+                            </div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-800">${s.name}</p>
+                                <p class="text-[10px] font-mono font-semibold text-slate-400 mt-0.5">${s.ic}</p>
+                            </div>
+                        </div>
+                        <div class="text-right flex flex-col items-end gap-1">
+                            <span class="text-sm font-black text-slate-700">${s.latestHeight}<span class="text-[10px] text-slate-400 ml-0.5">cm</span></span>
+                            <span class="px-2 py-0.5 text-[9px] font-extrabold uppercase rounded border ${badge}">${s.status}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        /* =========================================================
+           5. STUDENT MODAL & CHARTS
+        ========================================================= */
+        function openModal(studentId) {
+            const s = allStudents.find(x => x.id === studentId);
+            if(!s) return;
+
+            // Header
+            const initials = s.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+            document.getElementById('modalAvatar').innerText = initials;
+            document.getElementById('modalName').innerText = s.name;
+            document.getElementById('modalIc').innerText = s.ic;
+            document.getElementById('modalClassBadge').innerText = currentClass.name;
+
+            // History List
+            const histContainer = document.getElementById('historyList');
+            histContainer.innerHTML = '';
+            
+            s.history.forEach(h => {
+                const badge = getStatusBadge(h.status);
+                histContainer.innerHTML += `
+                    <div class="p-3 bg-white border border-slate-100 rounded-xl flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-800">${h.date}</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase mt-0.5"><span class="text-primary">${h.height}cm</span> • ${h.weight}kg</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-2 py-0.5 text-[9px] font-extrabold uppercase rounded border ${badge} block mb-0.5">${h.status}</span>
+                            <span class="text-[10px] font-bold text-slate-500">BMI: ${h.bmi}</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // ==========================================
+            // FIX: DYNAMIC SVG GRAPH GENERATION
+            // ==========================================
+            const chronological = [...s.history].reverse();
+            const chartWrapper = document.getElementById('growthChartWrapper');
+            
+            // Find Min and Max limits based purely on student data to scale Y-axis properly
+            const heights = chronological.map(h => parseFloat(h.height));
+            const minH = Math.floor(Math.min(...heights) - 2); 
+            const maxH = Math.ceil(Math.max(...heights) + 5); 
+            const range = (maxH - minH) || 10; 
+
+            // Building the complete SVG as a string ensures perfect DOM injection
+            let svgHTML = `
+                <svg class="absolute inset-0 w-full h-full overflow-visible" viewBox="0 0 400 200" preserveAspectRatio="none">
+                    <line x1="0" y1="50" x2="400" y2="50" stroke="#E2E8F0" stroke-dasharray="4"/>
+                    <line x1="0" y1="100" x2="400" y2="100" stroke="#E2E8F0" stroke-dasharray="4"/>
+                    <line x1="0" y1="150" x2="400" y2="150" stroke="#E2E8F0" stroke-dasharray="4"/>
+            `;
+
+            let studentPoints = '';
+            let whoPoints = '';
+            let circles = '';
+            let labelsHTML = '';
+
+            chronological.forEach((h, index) => {
+                // X mapped from 20 to 380 ensuring nodes are not cut off
+                const x = 20 + (index * 90); 
+                
+                // Y dynamically mapped based on min/max of this specific student
+                const yStud = 180 - (((parseFloat(h.height) - minH) / range) * 160);
+                
+                studentPoints += `${x},${yStud} `;
+                circles += `<circle cx="${x}" cy="${yStud}" r="5" fill="#0F766E" stroke="#fff" stroke-width="2"/>
+                            <text x="${x}" y="${yStud - 10}" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="bold">${h.height}</text>`;
+
+                // Simulate Expected standard line growing steadily from starting height
+                const expectedHeight = parseFloat(chronological[0].height) + (index * 0.8);
+                const yWho = 180 - (((expectedHeight - minH) / range) * 160);
+                whoPoints += `${x},${yWho} `;
+
+                labelsHTML += `<span>${h.month}</span>`;
+            });
+
+            svgHTML += `
+                    <polyline fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5,5" points="${whoPoints.trim()}"/>
+                    <polyline fill="none" stroke="#0F766E" stroke-width="3" points="${studentPoints.trim()}"/>
+                    ${circles}
+                </svg>
+            `;
+            
+            // Inject complete, robust SVG
+            chartWrapper.innerHTML = svgHTML;
+            document.getElementById('chartLabels').innerHTML = labelsHTML;
+
+            // WHO Comparison Panel Logic
+            const panel = document.getElementById('whoPanel');
+            const iconBox = document.getElementById('whoIconBox');
+            const title = document.getElementById('whoStatusTitle');
+            const desc = document.getElementById('whoStatusDesc');
+
+            if (s.status === 'Normal') {
+                panel.className = 'bg-green-50 p-5 rounded-[20px] border border-green-200';
+                iconBox.className = 'w-12 h-12 rounded-full flex items-center justify-center text-xl shadow-sm bg-white text-success';
+                iconBox.innerHTML = '<i class="fa-solid fa-check"></i>';
+                title.innerText = 'Normal Growth Range';
+                title.className = 'text-lg font-bold text-success';
+                desc.innerText = 'Current height and BMI perfectly align with WHO expected growth charts.';
+            } else if (s.status === 'Underweight') {
+                panel.className = 'bg-blue-50 p-5 rounded-[20px] border border-blue-200';
+                iconBox.className = 'w-12 h-12 rounded-full flex items-center justify-center text-xl shadow-sm bg-white text-underweight';
+                iconBox.innerHTML = '<i class="fa-solid fa-arrow-trend-down"></i>';
+                title.innerText = 'Below Expected Standard';
+                title.className = 'text-lg font-bold text-underweight';
+                desc.innerText = 'Metrics track below the WHO reference median. Nutritional review suggested.';
+            } else {
+                // Overweight/Obese
+                panel.className = 'bg-amber-50 p-5 rounded-[20px] border border-amber-200';
+                iconBox.className = 'w-12 h-12 rounded-full flex items-center justify-center text-xl shadow-sm bg-white text-warning';
+                iconBox.innerHTML = '<i class="fa-solid fa-arrow-trend-up"></i>';
+                title.innerText = 'Above Expected Standard';
+                title.className = 'text-lg font-bold text-warning';
+                desc.innerText = 'Metrics exceed standard WHO growth percentiles. Activity tracking recommended.';
+            }
+
+            // Show Modal
+            document.getElementById('studentModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('studentModal').classList.add('hidden');
+        }
+
+        document.getElementById('studentModal').addEventListener('click', (e) => {
+            if(e.target === document.getElementById('studentModal')) closeModal();
+        });
+
+    </script>
+</body>
+</html>
